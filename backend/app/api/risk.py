@@ -39,7 +39,8 @@ def refresh_risk() -> RiskResponse:
         run_prediction()
     except Exception as exc:  # noqa: BLE001 - surface any real pipeline failure to the caller
         logger.exception("Live risk refresh failed")
-        raise HTTPException(status_code=502, detail=f"Failed to generate a new prediction: {exc}") from exc
+        # Return a generic error message to avoid leaking internal details.
+        raise HTTPException(status_code=502, detail="Failed to generate a new prediction.") from exc
 
     prediction = risk_service.latest_prediction()
     if prediction is None:
